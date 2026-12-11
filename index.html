@@ -889,7 +889,7 @@ function abrirFavoritos() {
 const totalSacola = () => somar(sacola.map(i => [achar(i.id), i.qtd]));
 const totalTexto = t => t == null ? "Total a confirmar na conversa" : "Total " + brl(t);
 function textoPedido() {
-  const linhas = sacola.map(i => { const p = achar(i.id); return `• ${i.qtd}x ${p.nome} (${i.tam})${p.preco == null ? "" : " " + brl(p.preco * i.qtd)}`; });
+  const linhas = sacola.map(i => { const p = achar(i.id); return `• ${i.qtd}x ${p.nome} (${i.tam})${p.preco == null ? "" : " " + brl(p.preco * i.qtd)}\n   Foto: ${endereco()}#peca-${p.id}`; });
   return `Oi, Use Glizza! ✦ Quero fazer um pedido:\n${linhas.join("\n")}\n${totalTexto(totalSacola())}`;
 }
 function desenharSacola() {
@@ -933,10 +933,30 @@ async function enviarPedido() {
     corpo = `<p>${copiou ? "Copiado. Cole no Direct" : "Copie a mensagem e cole no Direct"} para a loja confirmar.</p>
       <textarea readonly aria-label="Mensagem do pedido">${t}</textarea><a class="btn" target="_blank" rel="noopener" href="https://ig.me/m/${LOJA.instagram}">Abrir o Direct</a>`;
   }
-  $("#conteudo").innerHTML = `<div class="pedido">${CERTO}<h3>Pedido pronto!</h3>${corpo}</div>`;
+  $("#conteudo").innerHTML = `<div class="pedido">${CERTO}<h3>Pedido pronto!</h3>${corpo}<div id="fotosPedido"></div></div>`;
   $("#conteudo").scrollTop = 0;
   abrir($("#folha"));
   navigator.vibrate?.(15);
+  oferecerFotos();
+}
+// o WhatsApp não aceita foto anexada por link: nos celulares que permitem, a cliente manda as fotos num segundo passo
+let fotosPedido = [];
+async function oferecerFotos() {
+  fotosPedido = [];
+  try {
+    const ids = [...new Set(sacola.map(i => i.id))].slice(0, 6);
+    fotosPedido = await Promise.all(ids.map(async id => {
+      const p = achar(id), blob = await (await fetch(p.fotos[0])).blob();
+      return new File([blob], `${p.nome.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`, { type: blob.type || "image/jpeg" });
+    }));
+    if (!fotosPedido.length || !navigator.canShare?.({ files: fotosPedido })) return;
+    const alvo = $("#fotosPedido");
+    if (alvo) alvo.innerHTML = `<p class="sub">Quer mandar também as fotos das peças? Toque abaixo, escolha o WhatsApp e depois a conversa da loja.</p><button class="btn claro" id="mandarFotos">Enviar as fotos das peças</button>`;
+  } catch { fotosPedido = []; }
+}
+async function mandarFotos() {
+  try { await navigator.share({ files: fotosPedido, text: "Fotos do meu pedido ✦" }); }
+  catch (e) { if (e.name !== "AbortError") avisar("Não deu para enviar as fotos aqui"); }
 }
 
 // ---------- coleção ----------
@@ -1231,6 +1251,7 @@ document.addEventListener("click", e => {
   else if (b.id === "sortear") sortear();
   else if (b.id === "levarLook") levarLook();
   else if (b.id === "enviar") enviarPedido();
+  else if (b.id === "mandarFotos") mandarFotos();
   else if (b.id === "abrirFavs") abrirFavoritos();
   else if (b.id === "carta") virarCarta();
   else if (d.carta) { $("#frase").textContent = FRASES[d.carta]; $("#carta").classList.add("virada"); }

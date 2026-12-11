@@ -95,15 +95,19 @@ header::before{content:"";position:absolute;inset:0 0 -40px;z-index:-1;backgroun
 
 /* ---------- capa ---------- */
 .capa{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:var(--noite);color:var(--creme)}
-.capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 50%}
+.capa-fotos{position:absolute;inset:0}
+.capa-fotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 30%);opacity:0;transform:scale(1.02);transition:opacity 1.2s ease,transform 0s 1.2s}
+.capa-fotos img.on{opacity:1;transform:scale(1.09);transition:opacity 1.2s ease,transform 7s linear}
+.capa-pontos{display:flex;justify-content:center;gap:2px;margin-top:-10px}
+.capa-pontos button{padding:19px 5px;min-width:22px;display:grid;place-items:center}
+.capa-pontos i{display:block;width:6px;height:6px;border-radius:3px;background:#faf0dc73;transition:width .45s var(--ease-out),background .45s}
+.capa-pontos .on i{width:24px;background:var(--creme)}
 .capa::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0d0a08f5 0,#0d0a08e0 16%,#0d0a08a8 27%,#0d0a085c 38%,#0d0a0819 48%,transparent 56%)}
 .capa-texto{position:absolute;z-index:1;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom,0px));padding:0 var(--borda);display:flex;flex-direction:column;align-items:center;gap:26px;text-align:center}
 h1{font-size:clamp(40px,11vw,84px);line-height:1.04;max-width:10em}
 h1 em{display:inline-block;font:400 1.4em/.72 var(--script);text-transform:none;padding:0 .06em}
-.ativa .capa img{animation:assentar 1.6s var(--ease-out) backwards}
 .ativa .capa-texto>*{animation:subir 800ms var(--ease-out) backwards}
 .ativa .capa-texto>.btn{animation-delay:90ms}
-@keyframes assentar{from{transform:scale(1.07)}}
 @keyframes subir{from{transform:translateY(18px)}}
 
 /* ---------- coleção ---------- */
@@ -367,7 +371,7 @@ dialog #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 
   .capa{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);grid-template-rows:minmax(0,1fr);min-height:620px}
   .capa::after{display:none}
-  .capa img{position:static;grid-column:2;grid-row:1;min-height:0;object-position:50% 30%}
+  .capa-fotos{position:relative;grid-column:2;grid-row:1;min-height:0}
   .capa-texto{position:static;grid-column:1;grid-row:1;align-self:center;gap:36px}
   h1{font-size:clamp(48px,5.6vw,92px)}
 
@@ -412,7 +416,7 @@ dialog #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 
 /* ---------- preferências de quem usa ---------- */
 @media (prefers-reduced-motion:reduce){
-  .pagina.ativa,.ativa .capa img,.ativa .capa-texto>*,.trilho,.resultado{animation:none}
+  .pagina.ativa,.capa-fotos img,.capa-fotos img.on,.ativa .capa-texto>*,.trilho,.resultado{animation:none}
   .nav-ativa,.swipe,.carta>span,.filtros button::after{transition:none}
   #folha,#story{transform:none;transition:opacity 200ms ease;opacity:0}
   #folha.aberta,#story.aberta{transform:none;opacity:1}
@@ -541,10 +545,11 @@ dialog #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 <main id="conteudo-principal" tabindex="-1">
   <section id="inicio" class="tela">
     <div class="capa">
-      <img data-foto="longo-1" alt="Conjunto branco longo da Use Glizza" fetchpriority="high">
+      <div class="capa-fotos"><img data-foto="longo-1" alt="Conjunto branco longo da Use Glizza" fetchpriority="high"></div>
       <div class="capa-texto">
         <h1>Todas as <em>versões</em> de você</h1>
         <button class="btn claro" id="verColecao">Ver a coleção</button>
+        <div class="capa-pontos" id="capaPontos"></div>
       </div>
     </div>
 
@@ -1300,6 +1305,48 @@ addEventListener("resize", atualizarTopo);
 
 $("#insta").href = "https://instagram.com/" + LOJA.instagram;
 $("#zap").href = zap("Oi, Use Glizza! Vim pelo site e tenho uma dúvida."); $("#zap").hidden = !LOJA.whatsapp;
+// ---------- capa em slides ----------
+const SLIDES = [
+  ["longo-1", "Conjunto branco longo da Use Glizza", "58% 40%"],
+  ["natal-longo-1", "Vestido longo vermelho da Use Glizza", "50% 22%"],
+  ["vinho-1", "Look vinho um ombro da Use Glizza", "50% 30%"],
+  ["natal-gola", "Vestido vermelho de gola alta da Use Glizza", "50% 20%"],
+  ["ombro-1", "Body preto de ombro vazado da Use Glizza", "40% 20%"],
+  ["natal-conjunto", "Conjunto vermelho da Use Glizza", "50% 20%"]
+];
+function capaSlides() {
+  const caixa = $(".capa-fotos"), pontos = $("#capaPontos"), primeira = caixa.querySelector("img");
+  let atual = 0, relogio;
+  primeira.style.setProperty("--pos", SLIDES[0][2]);
+  const imgs = SLIDES.map(([n, alt, pos], k) => {
+    if (k === 0) return primeira;
+    const im = new Image(); im.src = f(n)[0]; im.alt = alt; im.decoding = "async"; im.setAttribute("aria-hidden", "true");
+    im.style.setProperty("--pos", pos); caixa.append(im); return im;
+  });
+  pontos.innerHTML = SLIDES.map((_, k) => `<button aria-label="Ver foto ${k + 1} de ${SLIDES.length}"><i></i></button>`).join("");
+  const bolinhas = [...pontos.children];
+  function ir(k) {
+    imgs[atual].classList.remove("on"); imgs[atual].setAttribute("aria-hidden", "true"); bolinhas[atual].classList.remove("on"); bolinhas[atual].removeAttribute("aria-current");
+    atual = (k + imgs.length) % imgs.length;
+    imgs[atual].classList.add("on"); imgs[atual].removeAttribute("aria-hidden"); bolinhas[atual].classList.add("on"); bolinhas[atual].setAttribute("aria-current", "true");
+  }
+  function ligar() {
+    clearInterval(relogio);
+    if (semMovimento.matches || document.hidden) return;
+    relogio = setInterval(() => { if ($("#inicio").classList.contains("ativa")) ir(atual + 1); }, 5500);
+  }
+  ir(0); ligar();
+  pontos.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { ir(bolinhas.indexOf(b)); ligar(); } });
+  let x0, y0;
+  const capa = $("#inicio .capa");
+  capa.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  capa.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { ir(atual + (dx < 0 ? 1 : -1)); ligar(); }
+  }, { passive: true });
+  document.addEventListener("visibilitychange", ligar);
+}
+capaSlides();
 desenharStories(); desenharGrade(); desenharDeck(); montarProvador(); desenharSacola(); desenharAlbum(); desenharRecentes(); contar(); navegar();
 </script>
 <script>

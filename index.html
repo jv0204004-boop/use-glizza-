@@ -296,6 +296,10 @@ html:has(dialog[open]){overflow:hidden}
 .ficha h3{font-size:var(--t-l);margin-top:12px}
 .ficha .preco{font-size:var(--t-s);color:var(--caramelo-texto)}
 .ficha .btn{width:100%}
+.info{margin:18px 0 6px;text-align:left;border-top:1px solid var(--areia)}
+.info details{border-bottom:1px solid var(--areia)}
+.info summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:var(--t-xs);letter-spacing:.2em;text-transform:uppercase}
+.info p{padding:0 0 14px;font-size:var(--t-s);line-height:1.5}
 .duvida{display:inline-block;min-height:44px;line-height:44px;font-size:var(--t-xs);letter-spacing:.2em;text-transform:uppercase;text-decoration:underline;text-underline-offset:5px}
 .esgotado-aviso{margin:18px 0 14px;font-style:italic}
 .extras{display:flex;justify-content:center;gap:26px;margin-top:8px}
@@ -579,8 +583,8 @@ dialog #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 
     <div class="dia">
       <button class="carta" id="carta">
-        <span class="verso"><i>✦</i><span>Sua carta de hoje</span><small>toque para virar</small></span>
-        <span class="frente"><q id="frase"></q><small>guardada na sua coleção</small></span>
+        <span class="verso"><i>✦</i> <span>Sua carta de hoje</span> <small>— toque para virar</small></span>
+        <span class="frente"><q id="frase"></q> <small>— guardada na sua coleção</small></span>
       </button>
       <p class="rotulo" id="seguidos"></p>
       <div class="album" id="album" role="group" aria-label="Sua coleção de cartas"></div>
@@ -676,6 +680,17 @@ const LOJA = {
   instagram: "useglizza",
   whatsapp: "5586998306135"   // 55 + DDD + número. Vazio = pedido vai pelo Direct.
 };
+
+// Textos que a loja vai mandar. Enquanto estiver vazio ("") aparece "Em breve" no site.
+// Tamanhos de cada peça: preencha o campo  medidas: "..."  na peça (lista abaixo). Ex.: medidas: "P veste 36–38; M veste 40–42"
+const INFO = {
+  entrega: "",   // prazos, frete, retirada
+  trocas:  ""    // regras de troca e devolução
+};
+const infoLoja = (p, semTam) => `<div class="info">
+  ${semTam ? "" : `<details><summary>Tamanhos desta peça</summary><p>${p && p.medidas ? p.medidas : "Medidas em breve."}</p></details>`}
+  <details><summary>Entrega</summary><p>${INFO.entrega || "Em breve."}</p></details>
+  <details><summary>Trocas</summary><p>${INFO.trocas || "Em breve."}</p></details></div>`;
 
 // preco: número (ex.: 89.9). null = o preço fica "sob consulta".
 // fotos: a primeira é a capa.  look: como a peça aparece em "Monte seu look" [foto, zoom, ponto do zoom].
@@ -837,6 +852,7 @@ function abrirProduto(id) {
         : `${botoesTam(p)}<button class="btn" data-add="${p.id}">Colocar na sacola</button>`}
       <div class="extras"><button data-fav="${p.id}" class="${favs.includes(p.id) ? "on" : ""}" aria-pressed="${favs.includes(p.id)}">${CORACAO}<span>Amei</span></button>
       <button data-compartilhar="${p.id}">${SVG("M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1")}<span>Enviar para amiga</span></button></div>
+      ${infoLoja(p)}
       <a class="duvida" target="_blank" rel="noopener" href="${zap(`Oi, Use Glizza! Tenho uma dúvida sobre a peça ${p.nome}.`)}">Tirar uma dúvida no ${CANAL}</a></div></div>`;
   let toque = -999;
   $("#conteudo .galeria").addEventListener("click", e => {
@@ -903,7 +919,7 @@ function desenharSacola() {
     return `<div class="item"><button class="item-foto" data-ver="${p.id}" aria-label="Ver ${p.nome}">${foto(p)}</button><div><h3>${p.nome}</h3><p>Tam. ${i.tam} · ${preco(p.preco == null ? null : p.preco * i.qtd)}</p>
       <div class="qtd"><button data-qtd="${n}" data-d="-1" aria-label="Menos uma" ${i.qtd < 2 ? "disabled" : ""}>−</button><span aria-label="Quantidade">${i.qtd}</span><button data-qtd="${n}" data-d="1" aria-label="Mais uma" ${i.qtd > 9 ? "disabled" : ""}>+</button>
       <button data-tirar="${n}" aria-label="Remover ${p.nome}">Remover</button></div></div></div>`;
-  }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p>`
+  }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p>${infoLoja(null, true)}`
   : `<div class="vazio"><img src="${f("vinho-2")[0]}" alt="" loading="lazy"><p>Sua sacola está esperando a primeira paixão.</p><button class="btn" data-colecao>Ver a coleção</button></div>`;
 }
 const CERTO = `<span class="t-success-check certo" data-state="in" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 25l8 8 16-18"/></svg></span>`;

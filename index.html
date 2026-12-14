@@ -706,6 +706,7 @@ const infoLoja = (p, semTam) => `<div class="info">
 // parte: "cima" | "baixo" | "unico" (look completo) | "acessorio"
 // estilo: "casual" | "chique" | "basico" | "ousado"
 // fotoCor: posição (começa em 0) da primeira foto de cada cor em "fotos".
+// parteCor: quando as cores valem só para uma parte (ex.: "blusa").
 // esgotado: true  -> mostra "Esgotado" e oferece "Avise-me se voltar".   novo: true -> mostra a etiqueta "Novo".
 // Os nomes, estilos e tamanhos são sugestões: confirme com a loja.
 const f = (...n) => n.map(x => FOTOS[x]);
@@ -718,7 +719,7 @@ const PRODUTOS = [
   { id: 107, nome: "Look Preto Tomara que Caia", preco: null, partes: [{ nome: "Body", titulo: "Body Preto", coluna: "cima", look: [...f("tqc-1"), 1.5, "45% 30%"], preco: 60 }, { nome: "Saia", titulo: "Saia Preta", coluna: "baixo", look: [...f("tqc-1"), 2, "40% 92%"], preco: 80 }], parte: "unico", estilo: "ousado", fotos: f("tqc-1") },
   { id: 109, nome: "Vestido Longo Vermelho Ombro a Ombro", preco: null, parte: "unico", estilo: "chique", novo: true, fotos: f("natal-longo-1", "natal-longo-2") },
   { id: 110, nome: "Vestido Vermelho Gola Alta",           preco: null, parte: "unico", estilo: "ousado", novo: true, fotos: f("natal-gola") },
-  { id: 111, nome: "Conjunto Vermelho Top Drapeado",       preco: null, parte: "unico", estilo: "chique", novo: true, fotos: f("natal-conjunto") },
+  { id: 111, nome: "Conjunto Top Drapeado", preco: null, cores: ["Vermelho", "Off-White"], parteCor: "blusa", parte: "unico", estilo: "chique", novo: true, fotos: f("natal-conjunto") },
   { id: 112, nome: "Biquíni com Aplicações", preco: 89.9, material: "Poliamida", medidas: "Disponível no tamanho M.", tamanhos: ["M"], cores: ["Azul", "Rosa", "Off-White"], fotoCor: { "Azul": 0, "Rosa": 4, "Off-White": 7 }, parte: "unico", estilo: "ousado", novo: true,
     fotos: f("biquini-azul-2", "biquini-azul-1", "biquini-azul-3", "biquini-azul-4", "biquini-rosa-1", "biquini-rosa-2", "biquini-rosa-3", "biquini-off-1", "biquini-off-2") }
 ];
@@ -761,6 +762,8 @@ const nomeDe = (p, op) => op == null ? p.nome : `${p.nome} - só ${p.partes[op].
 const coresDe = (p, op) => (op == null ? p.cores || p.partes?.find(x => x.cores)?.cores : p.partes[op].cores || p.cores) || [];
 
 const enquadrar = (z, o) => ` style="transform:scale(${z});transform-origin:${o}"`;
+// cor por extenso: diz de qual parte é, quando a escolha não vale para a peça toda
+const corDita = (p, cor) => p.parteCor ? `${p.parteCor[0].toUpperCase() + p.parteCor.slice(1)} ${cor}` : cor;
 // foto da cor escolhida (ou a capa)
 const capaDe = (p, cor) => p.fotos[p.fotoCor?.[cor] ?? 0];
 // enquadre: aproxima a foto nas vitrines
@@ -861,7 +864,7 @@ const botoesTam = p => {
 // cor (quando a loja informou) e tamanho de uma peça
 const botoesCor = (p, op, escolhida) => {
   const c = coresDe(p, op); if (!c.length) return "";
-  const rotulo = op == null && !p.cores ? "Cor do body" : "Cor";
+  const rotulo = p.parteCor ? `Cor da ${p.parteCor}` : op == null && !p.cores ? "Cor do body" : "Cor";
   return `<p class="rotulo-cor">${rotulo}</p><div class="tamanhos cores" role="group" aria-label="${rotulo}">${c.map(x => { const on = c.length === 1 || x === escolhida; return `<button data-tam="${x}" class="${on ? "on" : ""}" aria-pressed="${on}">${x}</button>`; }).join("")}</div>`;
 };
 const escolhasDe = (p, op) => `<div class="escolha" data-peca="${p.id}" data-parte="${op ?? ""}"><div class="caixa-cor">${botoesCor(p, op)}</div>${botoesTam(p)}</div>`;
@@ -945,13 +948,13 @@ function abrirFavoritos() {
 const totalSacola = () => somar(sacola.map(i => [{ preco: precoDe(achar(i.id), i.op) }, i.qtd]));
 const totalTexto = t => t == null ? "Total a confirmar na conversa" : "Total " + brl(t);
 function textoPedido() {
-  const linhas = sacola.map(i => { const p = achar(i.id), v = precoDe(p, i.op); return `• ${i.qtd}x ${nomeDe(p, i.op)} (${i.cor ? i.cor + ", " : ""}${i.tam})${v == null ? "" : " " + brl(v * i.qtd)}\n   Foto: ${endereco()}#peca-${p.id}`; });
+  const linhas = sacola.map(i => { const p = achar(i.id), v = precoDe(p, i.op); return `• ${i.qtd}x ${nomeDe(p, i.op)} (${i.cor ? corDita(p, i.cor) + ", " : ""}${i.tam})${v == null ? "" : " " + brl(v * i.qtd)}\n   Foto: ${endereco()}#peca-${p.id}`; });
   return `Oi, Use Glizza! ✦ Quero fazer um pedido:\n${linhas.join("\n")}\n${totalTexto(totalSacola())}`;
 }
 function desenharSacola() {
   $("#itens").innerHTML = sacola.length ? sacola.map((i, n) => {
     const p = achar(i.id), v = precoDe(p, i.op);
-    return `<div class="item"><button class="item-foto" data-ver="${p.id}" aria-label="Ver ${p.nome}">${foto(p, capaDe(p, i.cor))}</button><div><h3>${nomeDe(p, i.op)}</h3><p>${i.cor ? i.cor + " · " : ""}Tam. ${i.tam} · ${preco(v == null ? null : v * i.qtd)}</p>
+    return `<div class="item"><button class="item-foto" data-ver="${p.id}" aria-label="Ver ${p.nome}">${foto(p, capaDe(p, i.cor))}</button><div><h3>${nomeDe(p, i.op)}</h3><p>${i.cor ? corDita(p, i.cor) + " · " : ""}Tam. ${i.tam} · ${preco(v == null ? null : v * i.qtd)}</p>
       <div class="qtd"><button data-qtd="${n}" data-d="-1" aria-label="Menos uma" ${i.qtd < 2 ? "disabled" : ""}>−</button><span aria-label="Quantidade">${i.qtd}</span><button data-qtd="${n}" data-d="1" aria-label="Mais uma" ${i.qtd > 9 ? "disabled" : ""}>+</button>
       <button data-tirar="${n}" aria-label="Remover ${p.nome}">Remover</button></div></div></div>`;
   }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p>${infoLoja(null, true)}`

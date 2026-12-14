@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7VQEElaer1OYcd0pgz/nAsIrgdStI1lrGfcvPm8w66k=' 'sha256-Zk5kljKJY6ZC4KgcBTIWJwaWMorOqq3c5Uv8AT7Mtxo=' 'sha256-fMWBJU/4reM7nbYUgTQ871O4P85Je6P6rjCo/t7iMzY=' 'sha256-Tnz9/Vi6683slcotebHKjt0DbfxHQymM1CeY2FUFoNQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0D0A08">
 <title>Use Glizza · Moda feminina</title>
 <meta name="description" content="Use Glizza: moda feminina slow fashion. Monte seu look e peça pelo WhatsApp.">
@@ -437,6 +439,14 @@ dialog #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   nav{background:var(--noite);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 
+/* política de privacidade */
+.politica{padding:28px var(--borda) 36px;text-align:left}
+.politica h3{font-size:var(--t-l)}
+.politica h4{margin:22px 0 6px;font-weight:500}
+.politica p{font-size:var(--t-s);line-height:1.65}
+.politica a{text-decoration:underline;text-underline-offset:3px}
+.politica .btn{margin-top:16px;width:100%}
+
 /* Transitions.dev — Notification badge (https://transitions.dev/detail.html?t=notification-badge) */
 :root {
   --badge-slide-dur: 260ms;
@@ -627,6 +637,7 @@ dialog #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       <p class="citacao" lang="en">Your next obsession ♡</p>
       <p class="rotulo">Moda feminina · Slow fashion</p>
       <a class="btn claro" id="zap" target="_blank" rel="noopener" hidden>Falar no WhatsApp</a>
+      <button class="link" data-privacidade>Política de privacidade</button>
     </footer>
   </section>
 
@@ -728,6 +739,8 @@ const ENQUADRE = {
 };
 </script>
 <script>
+// não deixa outra página exibir a loja dentro dela (golpe de clique)
+if (top !== self) document.documentElement.hidden = true;
 const $ = s => document.querySelector(s);
 const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const achar = id => PRODUTOS.find(p => p.id === +id);
@@ -746,10 +759,15 @@ const SVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></
 const CORACAO = SVG("M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3z");
 
 // armazenamento no aparelho (funciona mesmo se o navegador bloquear)
-const ler = (k, v) => { try { return JSON.parse(localStorage.getItem("glizza-" + k)) ?? v; } catch { return v; } };
+const ler = (k, v) => {
+  try {
+    const x = JSON.parse(localStorage.getItem("glizza-" + k));
+    return x == null || (v !== undefined && (typeof x !== typeof v || Array.isArray(x) !== Array.isArray(v))) ? v : x;
+  } catch { return v; }
+};
 const gravar = (k, v) => { try { localStorage.setItem("glizza-" + k, JSON.stringify(v)); } catch {} };
 let favs = ler("favs", []).filter(achar);
-let sacola = ler("sacola", []).filter(i => achar(i.id) && (i.op == null || achar(i.id).partes?.[i.op]));
+let sacola = ler("sacola", []).filter(i => i && achar(i.id) && (i.op == null || achar(i.id).partes?.[i.op]));
 // uma peça vendida em partes: op = qual parte (vazio = look completo)
 const precoDe = (p, op) => op == null ? p.preco : p.partes[op].preco;
 const nomeDe = (p, op) => op == null ? p.nome : `${p.nome} - só ${p.partes[op].nome.toLowerCase()}`;
@@ -850,6 +868,11 @@ function contar() {
   selo($("#nSacola"), sacola.reduce((s, i) => s + i.qtd, 0));
 }
 const tamanhosDe = p => p.tamanhos || (p.parte === "acessorio" ? ["Único"] : ["P", "M", "G", "GG"]);
+// sacola guardada: tamanho, cor e quantidade precisam existir no catálogo (nada de texto solto na tela)
+sacola = sacola.flatMap(i => {
+  const p = achar(i.id), t = tamanhosDe(p), tam = t.includes(i.tam) ? i.tam : t.length === 1 ? t[0] : null;
+  return tam ? [{ id: p.id, tam, cor: coresDe(p, i.op).includes(i.cor) ? i.cor : undefined, op: i.op ?? undefined, qtd: Math.min(10, Math.max(1, parseInt(i.qtd, 10) || 1)) }] : [];
+});
 const botoesTam = p => {
   const t = tamanhosDe(p), um = t.length === 1;
   return `<div class="tamanhos" data-peca="${p.id}" role="group" aria-label="Tamanho">${t.map(x => `<button data-tam="${x}" class="${um ? "on" : ""}" aria-pressed="${um}">${x}</button>`).join("")}</div>`;
@@ -951,7 +974,7 @@ function desenharSacola() {
     return `<div class="item"><button class="item-foto" data-ver="${p.id}" aria-label="Ver ${p.nome}">${foto(p, capaDe(p, i.cor))}</button><div><h3>${nomeDe(p, i.op)}</h3><p>${i.cor ? corDita(p, i.cor) + " · " : ""}Tam. ${i.tam} · ${preco(v == null ? null : v * i.qtd)}</p>
       <div class="qtd"><button data-qtd="${n}" data-d="-1" aria-label="Menos uma" ${i.qtd < 2 ? "disabled" : ""}>−</button><span aria-label="Quantidade">${i.qtd}</span><button data-qtd="${n}" data-d="1" aria-label="Mais uma" ${i.qtd > 9 ? "disabled" : ""}>+</button>
       <button data-tirar="${n}" aria-label="Remover ${p.nome}">Remover</button></div></div></div>`;
-  }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p>`
+  }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p><button class="link" data-privacidade>Política de privacidade</button>`
   : `<div class="vazio"><img src="${f("vinho-2")[0]}" alt="" loading="lazy"><p>Sua sacola está esperando a primeira paixão.</p><button class="btn" data-colecao>Ver a coleção</button></div>`;
 }
 const CERTO = `<span class="t-success-check certo" data-state="in" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 25l8 8 16-18"/></svg></span>`;
@@ -1252,6 +1275,26 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstala
 const TRECHO = "<span>" + "Use Glizza ✦ Moda ✦ Estilo ✦ Autenticidade ✦ ".repeat(4) + "</span>";
 $("#faixa").innerHTML = `<span class="trilho" aria-hidden="true">${TRECHO}${TRECHO}</span>`;
 
+// ---------- privacidade ----------
+function abrirPrivacidade() {
+  $("#conteudo").innerHTML = `<div class="politica">
+    <h3>Política de privacidade</h3><p><small>Atualizada em 14 de dezembro de 2026.</small></p>
+    <h4>Quem somos</h4><p>Use Glizza, loja de moda feminina. Contato: <a target="_blank" rel="noopener" href="https://instagram.com/${LOJA.instagram}">@${LOJA.instagram}</a>${LOJA.whatsapp ? ` ou <a target="_blank" rel="noopener" href="${zap("Oi, Use Glizza! Quero falar sobre os meus dados.")}">WhatsApp</a>` : ""}.</p>
+    <h4>O que fica no seu aparelho</h4><p>Sacola, peças que você amou ou viu, resultado do jogo de estilo, cartas do dia e a data da última visita. Isso fica guardado no próprio navegador, para o site lembrar de você. O site não tem cadastro e não envia essas informações para a loja.</p>
+    <h4>Quando você faz um pedido</h4><p>O site só monta a mensagem com as peças. Ela é enviada quando você toca em enviar no WhatsApp ou no Instagram. A partir daí, a loja recebe seu número ou perfil e o que você escrever, e usa para atender o pedido. Não mande senhas nem dados de cartão pela conversa sem ter certeza de que está falando com a loja.</p>
+    <h4>Serviços de outras empresas</h4><p>O site é hospedado no GitHub Pages e usa fontes do Google Fonts. Essas empresas recebem dados técnicos do acesso, como o endereço IP. WhatsApp e Instagram seguem as políticas deles.</p>
+    <h4>Cookies e anúncios</h4><p>O site não usa cookies, ferramentas de análise nem anúncios.</p>
+    <h4>Seus direitos (LGPD)</h4><p>Você pode pedir para saber, corrigir ou apagar os dados que a loja tem sobre você, falando pelos contatos acima. O que está no seu aparelho você apaga aqui:</p>
+    <button class="btn vazado" id="apagarDados">Apagar meus dados deste aparelho</button></div>`;
+  $("#conteudo").scrollTop = 0;
+  abrir($("#folha"));
+}
+function apagarDados(b) {
+  if (!b.dataset.certeza) { b.dataset.certeza = 1; b.textContent = "Toque de novo para apagar"; return; }
+  try { Object.keys(localStorage).filter(k => k.startsWith("glizza-")).forEach(k => localStorage.removeItem(k)); } catch {}
+  location.replace(location.pathname);
+}
+
 // ---------- cliques ----------
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -1314,6 +1357,8 @@ document.addEventListener("click", e => {
   else if (b.id === "sortear") sortear();
   else if (b.id === "levarLook") levarLook();
   else if (b.id === "enviar") enviarPedido();
+  else if ("privacidade" in d) abrirPrivacidade();
+  else if (b.id === "apagarDados") apagarDados(b);
   else if (b.id === "mandarFotos") mandarFotos();
   else if (b.id === "abrirFavs") abrirFavoritos();
   else if (b.id === "carta") virarCarta();
@@ -1353,9 +1398,10 @@ function navegar() {
   atualizarTopo();
   const peca = location.hash.match(/^#peca-(\d+)$/)?.[1];
   if (peca && achar(peca)) abrirProduto(+peca);
+  if (location.hash === "#privacidade") abrirPrivacidade();
 }
 $("#folha").addEventListener("close", () => {
-  if (!$("#folha").open && location.hash.startsWith("#peca-")) history.replaceState(null, "", "#inicio");
+  if (!$("#folha").open && /^#(peca-|privacidade)/.test(location.hash)) history.replaceState(null, "", "#inicio");
 });
 addEventListener("hashchange", () => { if (location.hash !== "#conteudo-principal") navegar(); });
 addEventListener("scroll", atualizarTopo, { passive: true });

@@ -707,17 +707,14 @@ const infoLoja = (p, semTam) => `<div class="info">
 // estilo: "casual" | "chique" | "basico" | "ousado"
 // esgotado: true  -> mostra "Esgotado" e oferece "Avise-me se voltar".   novo: true -> mostra a etiqueta "Novo".
 // Os nomes, estilos e tamanhos são sugestões: confirme com a loja.
-const NUMERICO = ["36", "38", "40", "42", "44"];
 const f = (...n) => n.map(x => FOTOS[x]);
 const PRODUTOS = [
   { id: 101, nome: "Vestido Branco Longo",       preco: 199.9, material: "100% poliamida", parte: "unico", estilo: "chique", fotos: f("longo-1", "longo-2", "longo-3") },
-  { id: 102, nome: "Look Vinho Um Ombro",        preco: null, cores: ["Bordô", "Preto", "Branco"], partes: [{ nome: "Body", preco: 75.9 }, { nome: "Saia", preco: 90 }], parte: "unico", estilo: "ousado", fotos: f("vinho-2", "vinho-1", "vinho-3") },
+  { id: 102, nome: "Look Vinho Um Ombro",        preco: null, cores: ["Bordô", "Preto", "Branco"], partes: [{ nome: "Body", titulo: "Body Vinho", coluna: "cima", look: [...f("vinho-2"), 2.1, "45% 6%"], preco: 75.9 }, { nome: "Saia", titulo: "Saia Vinho", coluna: "baixo", look: [...f("vinho-2"), 1.7, "45% 92%"], preco: 90 }], parte: "unico", estilo: "ousado", fotos: f("vinho-2", "vinho-1", "vinho-3") },
   { id: 103, nome: "Body Ombro Vazado Preto",    preco: 60, parte: "cima",  estilo: "casual", fotos: f("ombro-1", "ombro-3", "ombro-2"), look: [...f("ombro-2"), 2.1, "50% 30%"] },
   { id: 104, nome: "Body Branco com Tule",       preco: 60, parte: "cima",  estilo: "basico", fotos: f("tule-2", "tule-1"), look: [...f("tule-2"), 1.08, "40% 20%"] },
-  { id: 105, nome: "Look Off-White Vazado",      preco: null, partes: [{ nome: "Body", preco: 65, cores: ["Branco", "Bordô"] }, { nome: "Saia", preco: 80 }], parte: "unico", estilo: "chique", fotos: f("vazado-1") },
-  { id: 106, nome: "Jeans Claro Reto",           preco: null, parte: "baixo", estilo: "basico", fotos: f("ombro-3", "ombro-2"), look: [...f("ombro-3"), 1.75, "46% 100%"], tamanhos: NUMERICO },
-  { id: 107, nome: "Look Preto Tomara que Caia", preco: null, partes: [{ nome: "Body", preco: 60 }, { nome: "Saia", preco: 80 }], parte: "unico", estilo: "ousado", fotos: f("tqc-1") },
-  { id: 108, nome: "Jeans Escuro Wide",          preco: null, parte: "baixo", estilo: "casual", fotos: f("tule-1", "tule-2"), look: [...f("tule-1"), 2.2, "55% 100%"], tamanhos: NUMERICO },
+  { id: 105, nome: "Look Off-White Vazado",      preco: null, partes: [{ nome: "Body", titulo: "Body Off-White", coluna: "cima", look: [...f("vazado-1"), 1.35, "45% 15%"], preco: 65, cores: ["Branco", "Bordô"] }, { nome: "Saia", titulo: "Saia Off-White", coluna: "baixo", look: [...f("vazado-1"), 2.2, "50% 100%"], preco: 80 }], parte: "unico", estilo: "chique", fotos: f("vazado-1") },
+  { id: 107, nome: "Look Preto Tomara que Caia", preco: null, partes: [{ nome: "Body", titulo: "Body Preto", coluna: "cima", look: [...f("tqc-1"), 1.5, "45% 30%"], preco: 60 }, { nome: "Saia", titulo: "Saia Preta", coluna: "baixo", look: [...f("tqc-1"), 2, "40% 92%"], preco: 80 }], parte: "unico", estilo: "ousado", fotos: f("tqc-1") },
   { id: 109, nome: "Vestido Longo Vermelho Ombro a Ombro", preco: null, parte: "unico", estilo: "chique", novo: true, fotos: f("natal-longo-1", "natal-longo-2") },
   { id: 110, nome: "Vestido Vermelho Gola Alta",           preco: null, parte: "unico", estilo: "ousado", novo: true, fotos: f("natal-gola") },
   { id: 111, nome: "Conjunto Vermelho Top Drapeado",       preco: null, parte: "unico", estilo: "chique", novo: true, fotos: f("natal-conjunto") }
@@ -862,7 +859,7 @@ const botoesCor = (p, op, escolhida) => {
   const rotulo = op == null && !p.cores ? "Cor do body" : "Cor";
   return `<p class="rotulo-cor">${rotulo}</p><div class="tamanhos cores" role="group" aria-label="${rotulo}">${c.map(x => { const on = c.length === 1 || x === escolhida; return `<button data-tam="${x}" class="${on ? "on" : ""}" aria-pressed="${on}">${x}</button>`; }).join("")}</div>`;
 };
-const escolhasDe = p => `<div class="escolha" data-peca="${p.id}" data-parte=""><div class="caixa-cor">${botoesCor(p)}</div>${botoesTam(p)}</div>`;
+const escolhasDe = (p, op) => `<div class="escolha" data-peca="${p.id}" data-parte="${op ?? ""}"><div class="caixa-cor">${botoesCor(p, op)}</div>${botoesTam(p)}</div>`;
 const botoesParte = p => !p.partes ? "" : `<div class="opcoes" role="group" aria-label="O que você quer levar">${[["", "Look completo", p.preco], ...p.partes.map((x, i) => [i, "Só " + x.nome.toLowerCase(), x.preco])]
   .map(([op, nome, v]) => `<button data-op="${op}" class="${op === "" ? "on" : ""}" aria-pressed="${op === ""}">${nome}<small>${brl(v)}</small></button>`).join("")}</div>`;
 function escolherParte(b) {
@@ -1142,7 +1139,10 @@ function resultado() {
 
 // ---------- provador ----------
 const PARTES = [["cima", "Parte de cima"], ["baixo", "Parte de baixo"], ["acessorio", "Acessório"]];
-const opcoes = parte => PRODUTOS.filter(p => p.parte === parte && !p.esgotado);
+// peças soltas e também o body e a saia dos looks vendidos separados
+const opcoes = parte => PRODUTOS.filter(p => !p.esgotado).flatMap(p => p.partes
+  ? p.partes.map((x, op) => ({ p, op, nome: x.titulo, coluna: x.coluna, look: x.look })).filter(o => o.coluna === parte)
+  : p.parte === parte ? [{ p, nome: p.nome, look: p.look }] : []);
 let look = { cima: 0, baixo: 0, acessorio: 0 };
 const pecasDoLook = () => PARTES.map(([k]) => opcoes(k)[look[k]]).filter(Boolean);
 function montarProvador() {
@@ -1153,18 +1153,18 @@ function montarProvador() {
 }
 function desenharLook(animar = true) {
   document.querySelectorAll("#provador .coluna").forEach(coluna => {
-    const lista = opcoes(coluna.dataset.parte), n = look[coluna.dataset.parte], p = lista[n];
-    const [src, z, o] = p.look || [p.fotos[0], 1, "50% 50%"], img = coluna.querySelector("img");
+    const lista = opcoes(coluna.dataset.parte), n = look[coluna.dataset.parte], { p, nome, look: corte } = lista[n];
+    const [src, z, o] = corte || [p.fotos[0], 1, "50% 50%"], img = coluna.querySelector("img");
     if (img.getAttribute("src") !== src) {
-      img.src = src; img.alt = p.nome; img.style.transform = `scale(${z})`; img.style.transformOrigin = o;
+      img.src = src; img.alt = nome; img.style.transform = `scale(${z})`; img.style.transformOrigin = o;
       // troca suave: o desfoque esconde a sobreposição das duas fotos
       if (animar && !semMovimento.matches) img.animate([{ opacity: .3, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 220, easing: EASE });
     }
-    coluna.querySelector(".nome").textContent = p.nome;
+    coluna.querySelector(".nome").textContent = nome;
     coluna.querySelector(".setas span").textContent = `${n + 1} / ${lista.length}`;
   });
-  const t = somar(pecasDoLook().map(p => [p, 1]));
-  $("#totalLook").textContent = t == null ? "Preço do look sob consulta" : "Look completo: " + brl(t);
+  const t = somar(pecasDoLook().map(({ p, op }) => [{ preco: precoDe(p, op) }, 1]));
+  $("#totalLook").textContent = t == null ? "Preço do look sob consulta" : "Total do look: " + brl(t);
 }
 function sortear() {
   let voltas = semMovimento.matches ? 1 : 6;
@@ -1178,7 +1178,7 @@ function sortear() {
   girar();
 }
 function levarLook() {
-  $("#conteudo").innerHTML = `<h3>Seus tamanhos</h3>${pecasDoLook().map(p => `<p class="sua-peca">${p.nome}</p>${escolhasDe(p)}`).join("")}
+  $("#conteudo").innerHTML = `<h3>Seus tamanhos</h3>${pecasDoLook().map(({ p, op, nome }) => `<p class="sua-peca">${nome}</p>${escolhasDe(p, op)}`).join("")}
     <button class="btn" data-addlook>Colocar look na sacola</button>`;
   $("#conteudo").scrollTop = 0;
   abrir($("#folha"));

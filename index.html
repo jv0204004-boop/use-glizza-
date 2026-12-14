@@ -724,6 +724,8 @@ const PRODUTOS = [
     fotos: f("biquini-azul-2", "biquini-azul-1", "biquini-azul-3", "biquini-azul-4", "biquini-rosa-1", "biquini-rosa-2", "biquini-rosa-3", "biquini-off-1", "biquini-off-2") }
 ];
 
+// Roupas sem "tamanhos" próprios são tamanho único (informado pela loja).
+PRODUTOS.forEach(p => { if (!p.tamanhos) { p.tamanhos = ["Único"]; p.medidas ||= "Tamanho único: veste até o 42."; } });
 PRODUTOS.forEach(p => { if (p.partes) p.preco = p.partes.reduce((s, x) => s + x.preco, 0); });
 
 // Aproxima as fotos tiradas de longe, só nas vitrines (na tela da peça a foto aparece inteira).

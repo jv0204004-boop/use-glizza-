@@ -689,16 +689,8 @@ const LOJA = {
   whatsapp: "5586998306135"   // 55 + DDD + número. Vazio = pedido vai pelo Direct.
 };
 
-// Textos que a loja vai mandar. Enquanto estiver vazio ("") aparece "Em breve" no site.
-// Tamanhos de cada peça: preencha o campo  medidas: "..."  na peça (lista abaixo). Ex.: medidas: "P veste 36–38; M veste 40–42"
-const INFO = {
-  entrega: "",   // prazos, frete, retirada
-  trocas:  ""    // regras de troca e devolução
-};
-const infoLoja = (p, semTam) => `<div class="info">
-  ${semTam ? "" : `<details><summary>Tamanhos desta peça</summary><p>${p && p.medidas ? p.medidas : "Medidas em breve."}</p></details>`}
-  <details><summary>Entrega</summary><p>${INFO.entrega || "Em breve."}</p></details>
-  <details><summary>Trocas</summary><p>${INFO.trocas || "Em breve."}</p></details></div>`;
+// Tamanhos de uma peça: campo  medidas: "..."  (lista abaixo).
+const infoLoja = p => `<div class="info"><details><summary>Tamanhos desta peça</summary><p>${p.medidas || "Medidas em breve."}</p></details></div>`;
 
 // preco: número (ex.: 89.9). null = o preço fica "sob consulta".
 // partes: peça vendida junto ou separada (o preço do look é a soma).   cores: cores disponíveis.   material: tecido.
@@ -959,7 +951,7 @@ function desenharSacola() {
     return `<div class="item"><button class="item-foto" data-ver="${p.id}" aria-label="Ver ${p.nome}">${foto(p, capaDe(p, i.cor))}</button><div><h3>${nomeDe(p, i.op)}</h3><p>${i.cor ? corDita(p, i.cor) + " · " : ""}Tam. ${i.tam} · ${preco(v == null ? null : v * i.qtd)}</p>
       <div class="qtd"><button data-qtd="${n}" data-d="-1" aria-label="Menos uma" ${i.qtd < 2 ? "disabled" : ""}>−</button><span aria-label="Quantidade">${i.qtd}</span><button data-qtd="${n}" data-d="1" aria-label="Mais uma" ${i.qtd > 9 ? "disabled" : ""}>+</button>
       <button data-tirar="${n}" aria-label="Remover ${p.nome}">Remover</button></div></div></div>`;
-  }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p>${infoLoja(null, true)}`
+  }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p>`
   : `<div class="vazio"><img src="${f("vinho-2")[0]}" alt="" loading="lazy"><p>Sua sacola está esperando a primeira paixão.</p><button class="btn" data-colecao>Ver a coleção</button></div>`;
 }
 const CERTO = `<span class="t-success-check certo" data-state="in" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 25l8 8 16-18"/></svg></span>`;

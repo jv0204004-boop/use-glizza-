@@ -296,10 +296,6 @@ html:has(dialog[open]){overflow:hidden}
 .ficha h3{font-size:var(--t-l);margin-top:12px}
 .ficha .preco{font-size:var(--t-s);color:var(--caramelo-texto)}
 .ficha .btn{width:100%}
-.info{margin:18px 0 6px;text-align:left;border-top:1px solid var(--areia)}
-.info details{border-bottom:1px solid var(--areia)}
-.info summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:var(--t-xs);letter-spacing:.2em;text-transform:uppercase}
-.info p{padding:0 0 14px;font-size:var(--t-s);line-height:1.5}
 .duvida{display:inline-block;min-height:44px;line-height:44px;font-size:var(--t-xs);letter-spacing:.2em;text-transform:uppercase;text-decoration:underline;text-underline-offset:5px}
 .esgotado-aviso{margin:18px 0 14px;font-style:italic}
 .extras{display:flex;justify-content:center;gap:26px;margin-top:8px}
@@ -311,6 +307,14 @@ html:has(dialog[open]){overflow:hidden}
 .estouro{position:absolute;z-index:4;left:50%;top:42%;width:96px;height:96px;margin:-48px;pointer-events:none;color:var(--creme)}
 .estouro svg{width:100%;height:100%;fill:var(--vinho);stroke-width:.8;filter:drop-shadow(0 4px 14px #0007)}
 .voo{position:fixed;z-index:20;left:0;top:0;width:72px;height:96px;object-fit:cover;border-radius:4px;pointer-events:none;box-shadow:0 10px 30px #0005}
+.material{font-size:var(--t-s);font-style:italic;margin-top:4px}
+.opcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 2px}
+.opcoes button{min-height:58px;padding:8px 4px;border:1px solid var(--areia);border-radius:2px;font-size:var(--t-s);line-height:1.35}
+.opcoes small{display:block;font-size:var(--t-xs);opacity:.85}
+.opcoes .on{background:var(--noite);border-color:var(--noite);color:var(--creme)}
+.rotulo-cor{margin-top:14px;text-align:center;font-size:var(--t-xs);letter-spacing:.2em;text-transform:uppercase}
+.tamanhos.cores{margin:8px 0 0}
+.tamanhos.cores button{padding:0 16px}
 .tamanhos{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 18px}
 .tamanhos button{min-width:50px;min-height:46px;border:1px solid var(--areia);border-radius:2px;font-size:var(--t-s)}
 .tamanhos.falta button{border-color:var(--vinho);color:var(--vinho)}
@@ -583,8 +587,8 @@ dialog #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 
     <div class="dia">
       <button class="carta" id="carta">
-        <span class="verso"><i>✦</i> <span>Sua carta de hoje</span> <small>— toque para virar</small></span>
-        <span class="frente"><q id="frase"></q> <small>— guardada na sua coleção</small></span>
+        <span class="verso"><i>✦</i><span>Sua carta de hoje</span><small>toque para virar</small></span>
+        <span class="frente"><q id="frase"></q><small>guardada na sua coleção</small></span>
       </button>
       <p class="rotulo" id="seguidos"></p>
       <div class="album" id="album" role="group" aria-label="Sua coleção de cartas"></div>
@@ -681,18 +685,8 @@ const LOJA = {
   whatsapp: "5586998306135"   // 55 + DDD + número. Vazio = pedido vai pelo Direct.
 };
 
-// Textos que a loja vai mandar. Enquanto estiver vazio ("") aparece "Em breve" no site.
-// Tamanhos de cada peça: preencha o campo  medidas: "..."  na peça (lista abaixo). Ex.: medidas: "P veste 36–38; M veste 40–42"
-const INFO = {
-  entrega: "",   // prazos, frete, retirada
-  trocas:  ""    // regras de troca e devolução
-};
-const infoLoja = (p, semTam) => `<div class="info">
-  ${semTam ? "" : `<details><summary>Tamanhos desta peça</summary><p>${p && p.medidas ? p.medidas : "Medidas em breve."}</p></details>`}
-  <details><summary>Entrega</summary><p>${INFO.entrega || "Em breve."}</p></details>
-  <details><summary>Trocas</summary><p>${INFO.trocas || "Em breve."}</p></details></div>`;
-
 // preco: número (ex.: 89.9). null = o preço fica "sob consulta".
+// partes: peça vendida junto ou separada (o preço do look é a soma).   cores: cores disponíveis.   material: tecido.
 // fotos: a primeira é a capa.  look: como a peça aparece em "Monte seu look" [foto, zoom, ponto do zoom].
 // parte: "cima" | "baixo" | "unico" (look completo) | "acessorio"
 // estilo: "casual" | "chique" | "basico" | "ousado"
@@ -701,18 +695,20 @@ const infoLoja = (p, semTam) => `<div class="info">
 const NUMERICO = ["36", "38", "40", "42", "44"];
 const f = (...n) => n.map(x => FOTOS[x]);
 const PRODUTOS = [
-  { id: 101, nome: "Conjunto Branco Longo",      preco: 199.9, parte: "unico", estilo: "chique", fotos: f("longo-1", "longo-2", "longo-3") },
-  { id: 102, nome: "Look Vinho Um Ombro",        preco: 165.9, parte: "unico", estilo: "ousado", fotos: f("vinho-2", "vinho-1", "vinho-3") },
-  { id: 103, nome: "Body Ombro Vazado Preto",    preco: null, parte: "cima",  estilo: "casual", fotos: f("ombro-1", "ombro-3", "ombro-2"), look: [...f("ombro-2"), 2.1, "50% 30%"] },
+  { id: 101, nome: "Vestido Branco Longo",       preco: 199.9, material: "100% poliamida", parte: "unico", estilo: "chique", fotos: f("longo-1", "longo-2", "longo-3") },
+  { id: 102, nome: "Look Vinho Um Ombro",        preco: null, cores: ["Bordô", "Preto", "Branco"], partes: [{ nome: "Body", preco: 75.9 }, { nome: "Saia", preco: 90 }], parte: "unico", estilo: "ousado", fotos: f("vinho-2", "vinho-1", "vinho-3") },
+  { id: 103, nome: "Body Ombro Vazado Preto",    preco: 60, parte: "cima",  estilo: "casual", fotos: f("ombro-1", "ombro-3", "ombro-2"), look: [...f("ombro-2"), 2.1, "50% 30%"] },
   { id: 104, nome: "Body Branco com Tule",       preco: 60, parte: "cima",  estilo: "basico", fotos: f("tule-2", "tule-1"), look: [...f("tule-2"), 1.08, "40% 20%"] },
-  { id: 105, nome: "Look Off-White Vazado",      preco: 145, parte: "unico", estilo: "chique", fotos: f("vazado-1") },
+  { id: 105, nome: "Look Off-White Vazado",      preco: null, partes: [{ nome: "Body", preco: 65, cores: ["Branco", "Bordô"] }, { nome: "Saia", preco: 80 }], parte: "unico", estilo: "chique", fotos: f("vazado-1") },
   { id: 106, nome: "Jeans Claro Reto",           preco: null, parte: "baixo", estilo: "basico", fotos: f("ombro-3", "ombro-2"), look: [...f("ombro-3"), 1.75, "46% 100%"], tamanhos: NUMERICO },
-  { id: 107, nome: "Look Preto Tomara que Caia", preco: 140, parte: "unico", estilo: "ousado", fotos: f("tqc-1") },
+  { id: 107, nome: "Look Preto Tomara que Caia", preco: null, partes: [{ nome: "Body", preco: 60 }, { nome: "Saia", preco: 80 }], parte: "unico", estilo: "ousado", fotos: f("tqc-1") },
   { id: 108, nome: "Jeans Escuro Wide",          preco: null, parte: "baixo", estilo: "casual", fotos: f("tule-1", "tule-2"), look: [...f("tule-1"), 2.2, "55% 100%"], tamanhos: NUMERICO },
   { id: 109, nome: "Vestido Longo Vermelho Ombro a Ombro", preco: null, parte: "unico", estilo: "chique", novo: true, fotos: f("natal-longo-1", "natal-longo-2") },
   { id: 110, nome: "Vestido Vermelho Gola Alta",           preco: null, parte: "unico", estilo: "ousado", novo: true, fotos: f("natal-gola") },
   { id: 111, nome: "Conjunto Vermelho Top Drapeado",       preco: null, parte: "unico", estilo: "chique", novo: true, fotos: f("natal-conjunto") }
 ];
+
+PRODUTOS.forEach(p => { if (p.partes) p.preco = p.partes.reduce((s, x) => s + x.preco, 0); });
 
 // Aproxima as fotos tiradas de longe, só nas vitrines (na tela da peça a foto aparece inteira).
 const ENQUADRE = {
@@ -743,7 +739,11 @@ const CORACAO = SVG("M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 
 const ler = (k, v) => { try { return JSON.parse(localStorage.getItem("glizza-" + k)) ?? v; } catch { return v; } };
 const gravar = (k, v) => { try { localStorage.setItem("glizza-" + k, JSON.stringify(v)); } catch {} };
 let favs = ler("favs", []).filter(achar);
-let sacola = ler("sacola", []).filter(i => achar(i.id));
+let sacola = ler("sacola", []).filter(i => achar(i.id) && (i.op == null || achar(i.id).partes?.[i.op]));
+// uma peça vendida em partes: op = qual parte (vazio = look completo)
+const precoDe = (p, op) => op == null ? p.preco : p.partes[op].preco;
+const nomeDe = (p, op) => op == null ? p.nome : `${p.nome} - só ${p.partes[op].nome.toLowerCase()}`;
+const coresDe = (p, op) => (op == null ? p.cores || p.partes?.find(x => x.cores)?.cores : p.partes[op].cores || p.cores) || [];
 
 const enquadrar = (z, o) => ` style="transform:scale(${z});transform-origin:${o}"`;
 // enquadre: aproxima a foto nas vitrines
@@ -815,9 +815,9 @@ function favoritar(id, forcar) {
     b.classList.toggle("on", novo); b.setAttribute("aria-pressed", novo);
   });
 }
-function adicionar(id, tam) {
-  const i = sacola.find(x => x.id === id && x.tam === tam);
-  i ? i.qtd++ : sacola.push({ id, tam, qtd: 1 });
+function adicionar(id, tam, cor, op) {
+  const i = sacola.find(x => x.id === id && x.tam === tam && x.cor === cor && x.op === op);
+  i ? i.qtd++ : sacola.push({ id, tam, cor, op, qtd: 1 });
   gravar("sacola", sacola); contar(); desenharSacola();
 }
 // contador com a transição "Notification badge"; repete o salto quando o número aumenta
@@ -841,18 +841,35 @@ const botoesTam = p => {
   return `<div class="tamanhos" data-peca="${p.id}" role="group" aria-label="Tamanho">${t.map(x => `<button data-tam="${x}" class="${um ? "on" : ""}" aria-pressed="${um}">${x}</button>`).join("")}</div>`;
 };
 
+// cor (quando a loja informou) e tamanho de uma peça
+const botoesCor = (p, op, escolhida) => {
+  const c = coresDe(p, op); if (!c.length) return "";
+  const rotulo = op == null && !p.cores ? "Cor do body" : "Cor";
+  return `<p class="rotulo-cor">${rotulo}</p><div class="tamanhos cores" role="group" aria-label="${rotulo}">${c.map(x => { const on = c.length === 1 || x === escolhida; return `<button data-tam="${x}" class="${on ? "on" : ""}" aria-pressed="${on}">${x}</button>`; }).join("")}</div>`;
+};
+const escolhasDe = p => `<div class="escolha" data-peca="${p.id}" data-parte=""><div class="caixa-cor">${botoesCor(p)}</div>${botoesTam(p)}</div>`;
+const botoesParte = p => !p.partes ? "" : `<div class="opcoes" role="group" aria-label="O que você quer levar">${[["", "Look completo", p.preco], ...p.partes.map((x, i) => [i, "Só " + x.nome.toLowerCase(), x.preco])]
+  .map(([op, nome, v]) => `<button data-op="${op}" class="${op === "" ? "on" : ""}" aria-pressed="${op === ""}">${nome}<small>${brl(v)}</small></button>`).join("")}</div>`;
+function escolherParte(b) {
+  const caixa = $("#folha .escolha"), p = achar(caixa.dataset.peca), op = b.dataset.op === "" ? null : +b.dataset.op;
+  b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+  const antes = caixa.querySelector(".cores .on")?.dataset.tam;
+  caixa.dataset.parte = b.dataset.op;
+  caixa.querySelector(".caixa-cor").innerHTML = botoesCor(p, op, antes);
+  $("#folha .ficha .preco").textContent = preco(precoDe(p, op));
+}
+
 function abrirProduto(id) {
   const p = achar(id), varias = p.fotos.length > 1;
   $("#conteudo").innerHTML = `<div class="produto">
     <div class="vitrine"><div class="galeria">${p.fotos.map(src => foto(p, src, false)).join("")}</div>
       ${varias ? `<div class="pontos">${p.fotos.map((_, i) => `<button data-ponto="${i}" class="${i ? "" : "on"}" aria-label="Foto ${i + 1} de ${p.fotos.length}"></button>`).join("")}</div>` : ""}</div>
-    <div class="ficha"><h3>${p.nome}</h3><p class="preco">${preco(p.preco)}</p>
+    <div class="ficha"><h3>${p.nome}</h3><p class="preco">${preco(p.preco)}</p>${p.material ? `<p class="material">${p.material}</p>` : ""}
       ${p.esgotado
         ? `<p class="esgotado-aviso">Esta peça esgotou por enquanto.</p><a class="btn" target="_blank" rel="noopener" href="${zap(`Oi, Use Glizza! Quero ser avisada se a peça ${p.nome} voltar.`)}">Avise-me se voltar</a>`
-        : `${botoesTam(p)}<button class="btn" data-add="${p.id}">Colocar na sacola</button>`}
+        : `${botoesParte(p)}${escolhasDe(p)}<button class="btn" data-add="${p.id}">Colocar na sacola</button>`}
       <div class="extras"><button data-fav="${p.id}" class="${favs.includes(p.id) ? "on" : ""}" aria-pressed="${favs.includes(p.id)}">${CORACAO}<span>Amei</span></button>
       <button data-compartilhar="${p.id}">${SVG("M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1")}<span>Enviar para amiga</span></button></div>
-      ${infoLoja(p)}
       <a class="duvida" target="_blank" rel="noopener" href="${zap(`Oi, Use Glizza! Tenho uma dúvida sobre a peça ${p.nome}.`)}">Tirar uma dúvida no ${CANAL}</a></div></div>`;
   let toque = -999;
   $("#conteudo .galeria").addEventListener("click", e => {
@@ -896,7 +913,7 @@ const endereco = () => location.origin + location.pathname;
 
 const cartao = p => `<div class="card ${p.esgotado ? "esgotado" : ""}">
   ${p.esgotado || p.novo ? `<span class="etiqueta">${p.esgotado ? "Esgotado" : "Novo"}</span>` : ""}
-  <button class="cartao-abrir" data-ver="${p.id}">${foto(p)}<h3>${p.nome}</h3>${p.preco == null ? "" : `<span class="preco">${brl(p.preco)}</span>`}</button>
+  <button class="cartao-abrir" data-ver="${p.id}">${foto(p)}<h3>${p.nome}</h3>${p.preco == null ? "" : `<span class="preco">${p.partes ? p.partes.map(x => `${x.nome} ${brl(x.preco)}`).join("<br>") : brl(p.preco)}</span>`}</button>
   <button class="coracao ${favs.includes(p.id) ? "on" : ""}" data-fav="${p.id}" aria-label="Favoritar ${p.nome}" aria-pressed="${favs.includes(p.id)}">${CORACAO}</button></div>`;
 
 function abrirFavoritos() {
@@ -907,19 +924,19 @@ function abrirFavoritos() {
   abrir($("#folha"));
 }
 
-const totalSacola = () => somar(sacola.map(i => [achar(i.id), i.qtd]));
+const totalSacola = () => somar(sacola.map(i => [{ preco: precoDe(achar(i.id), i.op) }, i.qtd]));
 const totalTexto = t => t == null ? "Total a confirmar na conversa" : "Total " + brl(t);
 function textoPedido() {
-  const linhas = sacola.map(i => { const p = achar(i.id); return `• ${i.qtd}x ${p.nome} (${i.tam})${p.preco == null ? "" : " " + brl(p.preco * i.qtd)}\n   Foto: ${endereco()}#peca-${p.id}`; });
+  const linhas = sacola.map(i => { const p = achar(i.id), v = precoDe(p, i.op); return `• ${i.qtd}x ${nomeDe(p, i.op)} (${i.cor ? i.cor + ", " : ""}${i.tam})${v == null ? "" : " " + brl(v * i.qtd)}\n   Foto: ${endereco()}#peca-${p.id}`; });
   return `Oi, Use Glizza! ✦ Quero fazer um pedido:\n${linhas.join("\n")}\n${totalTexto(totalSacola())}`;
 }
 function desenharSacola() {
   $("#itens").innerHTML = sacola.length ? sacola.map((i, n) => {
-    const p = achar(i.id);
-    return `<div class="item"><button class="item-foto" data-ver="${p.id}" aria-label="Ver ${p.nome}">${foto(p)}</button><div><h3>${p.nome}</h3><p>Tam. ${i.tam} · ${preco(p.preco == null ? null : p.preco * i.qtd)}</p>
+    const p = achar(i.id), v = precoDe(p, i.op);
+    return `<div class="item"><button class="item-foto" data-ver="${p.id}" aria-label="Ver ${p.nome}">${foto(p)}</button><div><h3>${nomeDe(p, i.op)}</h3><p>${i.cor ? i.cor + " · " : ""}Tam. ${i.tam} · ${preco(v == null ? null : v * i.qtd)}</p>
       <div class="qtd"><button data-qtd="${n}" data-d="-1" aria-label="Menos uma" ${i.qtd < 2 ? "disabled" : ""}>−</button><span aria-label="Quantidade">${i.qtd}</span><button data-qtd="${n}" data-d="1" aria-label="Mais uma" ${i.qtd > 9 ? "disabled" : ""}>+</button>
       <button data-tirar="${n}" aria-label="Remover ${p.nome}">Remover</button></div></div></div>`;
-  }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p>${infoLoja(null, true)}`
+  }).join("") + `<p class="total">${totalTexto(totalSacola())}</p><button class="btn" id="enviar">Enviar pedido ${LOJA.whatsapp ? "no WhatsApp" : "pelo Direct"}</button><p class="sub">Disponibilidade, frete e pagamento combinados na conversa.</p>`
   : `<div class="vazio"><img src="${f("vinho-2")[0]}" alt="" loading="lazy"><p>Sua sacola está esperando a primeira paixão.</p><button class="btn" data-colecao>Ver a coleção</button></div>`;
 }
 const CERTO = `<span class="t-success-check certo" data-state="in" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 25l8 8 16-18"/></svg></span>`;
@@ -1145,7 +1162,7 @@ function sortear() {
   girar();
 }
 function levarLook() {
-  $("#conteudo").innerHTML = `<h3>Seus tamanhos</h3>${pecasDoLook().map(p => `<p class="sua-peca">${p.nome}</p>${botoesTam(p)}`).join("")}
+  $("#conteudo").innerHTML = `<h3>Seus tamanhos</h3>${pecasDoLook().map(p => `<p class="sua-peca">${p.nome}</p>${escolhasDe(p)}`).join("")}
     <button class="btn" data-addlook>Colocar look na sacola</button>`;
   $("#conteudo").scrollTop = 0;
   abrir($("#folha"));
@@ -1230,18 +1247,20 @@ document.addEventListener("click", e => {
   }
   else if (d.ver) abrirProduto(+d.ver);
   else if (d.ponto) { const g = $("#conteudo .galeria"); g.scrollTo({ left: +d.ponto * (g.clientWidth + 2), behavior: "smooth" }); }
+  else if (d.op !== undefined) escolherParte(b);
   else if (d.tam) { b.parentElement.classList.remove("falta"); b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); }
   else if (d.add || "addlook" in d) {
-    const escolhas = [...document.querySelectorAll("#folha .tamanhos")].map(g => [+g.dataset.peca, g.querySelector(".on")?.dataset.tam]);
-    if (escolhas.some(([, tam]) => !tam)) {
-      document.querySelectorAll("#folha .tamanhos").forEach(g => {
-        if (g.querySelector(".on")) return;
+    const vazios = [...document.querySelectorAll("#folha .tamanhos")].filter(g => !g.querySelector(".on"));
+    if (vazios.length) {
+      vazios.forEach(g => {
         g.classList.add("falta"); g.scrollIntoView({ block: "nearest" });
         if (!semMovimento.matches) g.animate([{ translate: "0" }, { translate: "-7px" }, { translate: "6px" }, { translate: "-3px" }, { translate: "0" }], { duration: 300, easing: "ease-out" });
       });
-      return avisar("Escolha o tamanho");
+      return avisar(vazios[0].classList.contains("cores") ? "Escolha a cor" : "Escolha o tamanho");
     }
-    escolhas.forEach(([id, tam]) => adicionar(id, tam));
+    const escolhas = [...document.querySelectorAll("#folha .escolha")].map(c => [+c.dataset.peca, c.querySelector(".tamanhos:not(.cores) .on").dataset.tam,
+      c.querySelector(".cores .on")?.dataset.tam, c.dataset.parte === "" ? undefined : +c.dataset.parte]);
+    escolhas.forEach(e => adicionar(...e));
     navigator.vibrate?.(15); fechar($("#folha")); avisar("Foi para a sacola ✦");
     setTimeout(() => voar(achar(escolhas[0][0]).fotos[0]), 380); // depois que a janela sai
   }

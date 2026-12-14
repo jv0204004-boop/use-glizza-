@@ -701,13 +701,13 @@ const infoLoja = (p, semTam) => `<div class="info">
 const NUMERICO = ["36", "38", "40", "42", "44"];
 const f = (...n) => n.map(x => FOTOS[x]);
 const PRODUTOS = [
-  { id: 101, nome: "Conjunto Branco Longo",      preco: null, parte: "unico", estilo: "chique", fotos: f("longo-1", "longo-2", "longo-3") },
-  { id: 102, nome: "Look Vinho Um Ombro",        preco: null, parte: "unico", estilo: "ousado", fotos: f("vinho-2", "vinho-1", "vinho-3") },
+  { id: 101, nome: "Conjunto Branco Longo",      preco: 199.9, parte: "unico", estilo: "chique", fotos: f("longo-1", "longo-2", "longo-3") },
+  { id: 102, nome: "Look Vinho Um Ombro",        preco: 165.9, parte: "unico", estilo: "ousado", fotos: f("vinho-2", "vinho-1", "vinho-3") },
   { id: 103, nome: "Body Ombro Vazado Preto",    preco: null, parte: "cima",  estilo: "casual", fotos: f("ombro-1", "ombro-3", "ombro-2"), look: [...f("ombro-2"), 2.1, "50% 30%"] },
-  { id: 104, nome: "Body Branco com Tule",       preco: null, parte: "cima",  estilo: "basico", fotos: f("tule-2", "tule-1"), look: [...f("tule-2"), 1.08, "40% 20%"] },
-  { id: 105, nome: "Look Off-White Vazado",      preco: null, parte: "unico", estilo: "chique", fotos: f("vazado-1") },
+  { id: 104, nome: "Body Branco com Tule",       preco: 60, parte: "cima",  estilo: "basico", fotos: f("tule-2", "tule-1"), look: [...f("tule-2"), 1.08, "40% 20%"] },
+  { id: 105, nome: "Look Off-White Vazado",      preco: 145, parte: "unico", estilo: "chique", fotos: f("vazado-1") },
   { id: 106, nome: "Jeans Claro Reto",           preco: null, parte: "baixo", estilo: "basico", fotos: f("ombro-3", "ombro-2"), look: [...f("ombro-3"), 1.75, "46% 100%"], tamanhos: NUMERICO },
-  { id: 107, nome: "Look Preto Tomara que Caia", preco: null, parte: "unico", estilo: "ousado", fotos: f("tqc-1") },
+  { id: 107, nome: "Look Preto Tomara que Caia", preco: 140, parte: "unico", estilo: "ousado", fotos: f("tqc-1") },
   { id: 108, nome: "Jeans Escuro Wide",          preco: null, parte: "baixo", estilo: "casual", fotos: f("tule-1", "tule-2"), look: [...f("tule-1"), 2.2, "55% 100%"], tamanhos: NUMERICO },
   { id: 109, nome: "Vestido Longo Vermelho Ombro a Ombro", preco: null, parte: "unico", estilo: "chique", novo: true, fotos: f("natal-longo-1", "natal-longo-2") },
   { id: 110, nome: "Vestido Vermelho Gola Alta",           preco: null, parte: "unico", estilo: "ousado", novo: true, fotos: f("natal-gola") },
